@@ -152,7 +152,7 @@ jobs:
         uses: ./_automation/.github/actions/shared-python # zizmor: ignore[self-repository] -- External SHA-pinned BoxFerry checkout; $/ would select this website repository.
       - name: Install checksum-verified historical uv from its original declaration
         if: steps.toolchain.outputs.mode == 'legacy'
-        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version-file: source/pyproject.toml
           checksum: ${{ steps.toolchain.outputs.legacy_checksum }}
