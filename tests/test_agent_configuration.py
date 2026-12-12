@@ -1,4 +1,4 @@
-"""Repository-local agent roles and complete check-only gate contracts."""
+"""Canonical agent policy and website verification contracts."""
 
 import subprocess
 import tomllib
@@ -9,54 +9,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AgentConfigurationTests(unittest.TestCase):
-    def test_primary_and_bounded_defaults(self) -> None:
-        config = tomllib.loads((ROOT / ".codex/config.toml").read_text(encoding="utf-8"))
-        self.assertEqual(config["model"], "gpt-6-sol")
-        self.assertEqual(config["model_reasoning_effort"], "xhigh")
-        self.assertTrue(config["agents"]["enabled"])
-        self.assertEqual(config["agents"]["max_concurrent_threads_per_session"], 8)
-        self.assertEqual(config["agents"]["default_subagent_model"], "gpt-6.2-sol")
-        self.assertEqual(config["agents"]["default_subagent_reasoning_effort"], "medium")
-        development = (ROOT / "docs/development.md").read_text(encoding="utf-8")
+    def test_agent_definitions_are_owned_by_boxferry(self) -> None:
+        instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn(
-            "Keep any explicit primary-session override aligned with Sol/xhigh.", development
+            "https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#agent-roles-and-verification",
+            instructions,
         )
-        self.assertNotIn("Astra/xhigh", development)
-
-    def test_explicit_roles_and_permissions(self) -> None:
-        for role, model, effort, sandbox in (
-            ("implementation-worker", "gpt-6.2-sol", "high", "workspace-write"),
-            ("specification-researcher", "gpt-6.2-sol", "high", "read-only"),
-            ("reviewer", "gpt-6.2-sol", "high", "read-only"),
-            ("presentation-worker", "gpt-6.1-terra", "medium", "workspace-write"),
-            ("verifier", "gpt-6-luna", "high", "workspace-write"),
-        ):
-            with self.subTest(role=role):
-                config = tomllib.loads(
-                    (ROOT / f".codex/agents/{role}.toml").read_text(encoding="utf-8")
-                )
-                self.assertEqual(config["name"], role.replace("-", "_"))
-                self.assertEqual(config["model"], model)
-                self.assertEqual(config["model_reasoning_effort"], effort)
-                self.assertEqual(config["sandbox_mode"], sandbox)
-                instructions = config["developer_instructions"]
-                self.assertIn("AGENTS.md", instructions)
-                self.assertIn("GitHub writes", instructions)
-                if role == "presentation-worker":
-                    for required in (
-                        "explicit file ownership",
-                        "Escalate architecture, native-format semantics, security, migrations",
-                        "Browser and application inspection is read-only",
-                        "A Sol reviewer independently checks the original requirements",
-                    ):
-                        self.assertIn(required, instructions)
-                if role == "reviewer":
-                    self.assertIn("original user requirements", instructions)
-                    self.assertIn("independent expected results", instructions)
-                if role == "verifier":
-                    self.assertIn("./scripts/check-all.sh --check", instructions)
-                    self.assertIn("never run the default formatting gate", instructions)
-                    self.assertIn("Escalate complex failure diagnosis to a Sol agent", instructions)
+        self.assertFalse(any((ROOT / ".codex/agents").glob("*.toml")))
+        config_path = ROOT / ".codex/config.toml"
+        if config_path.is_file():
+            config = tomllib.loads(config_path.read_text(encoding="utf-8"))
+            self.assertTrue({"model", "model_reasoning_effort", "agents"}.isdisjoint(config))
 
     def test_workspace_authorization_and_agent_limits_are_bounded(self) -> None:
         instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
@@ -77,17 +40,10 @@ class AgentConfigurationTests(unittest.TestCase):
         )
         flattened = " ".join(instructions.split())
         for required in (
-            "The primary manager always uses `gpt-6-sol` with `xhigh` reasoning",
-            "default subagents use `gpt-6.2-sol` with `medium` reasoning",
-            "Task-specific subagents may use `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna`, or "
-            "`gpt-6.2-astra` with `medium`, `high`, or `xhigh` reasoning",
-            "Reserve `gpt-6.2-astra` for very hard tasks",
             "up to eight concurrent subagents plus the primary manager (nine agents in total)",
             "subject to the session's actual runtime limit",
             "Eight is a ceiling, not a target or eight distinct roles",
             "several subagents may use the same role for independent tasks",
-            "The `agents.max_concurrent_threads_per_session` setting counts concurrent "
-            "subagents and excludes the primary manager",
             "Do not create nested agents to evade the limit",
             "Never run two writers in one checkout",
             "at most one complete gate or heavy runtime suite at a time across this workspace",
