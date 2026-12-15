@@ -98,10 +98,9 @@ Markdown build.
 
 ## Agent-assisted verification
 
-Repository model defaults and role overrides live in [`.codex/`](../.codex/); permissions and
-workflow ownership remain defined in [`AGENTS.md`](../AGENTS.md). Reload or start a new trusted
-project session after updating configuration; an explicit session override can take precedence.
-Keep any explicit primary-session override aligned with Sol/xhigh.
+Use [BoxFerry’s agent policy](https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#agent-roles-and-verification)
+to select the primary agent and workers. Website permissions and workflow ownership are defined in
+[`AGENTS.md`](../AGENTS.md).
 
 Use `./scripts/check-all.sh --check` to run the complete gate without formatting repository-owned
 files. The default command (or `--fix`) still formats first. Both modes run the same validation;
