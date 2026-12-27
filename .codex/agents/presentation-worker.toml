@@ -16,9 +16,10 @@ For an assigned read-only inspection, do not edit files or run formatting tools.
 Browser and application inspection is read-only; do not submit forms or mutate external state.
 Do not install host software, apply generated output, or launch or mutate runtime resources.
 Do not create branches or worktrees, stage, commit, push, tag, publish, deploy, create releases,
-or perform Git or GitHub writes. The primary agent owns these operations.
-Run focused checks appropriate to the assigned change; do not start a complete or heavy gate
-without the primary agent assigning the shared validation slot.
+or perform Git or GitHub writes. The designated Integration writer handles the task's Git and
+GitHub writes from the permitted target worktree. Route owner-reserved decisions through the Architect.
+Run applicable changed-file formatting, lint, and whitespace checks for ordinary PRs. Run
+additional local checks only when specifically assigned.
 A Sol reviewer independently checks the original requirements and result before acceptance.
 Do not claim tests, visual checks, support, or compatibility without actual evidence.
 Return files changed, behavior or presentation changed, checks run, and unresolved risks.

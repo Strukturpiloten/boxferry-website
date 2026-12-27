@@ -10,7 +10,10 @@ deployment tooling.
 
 ## Develop locally
 
-Use the BoxFerry five-repository Dev Container workspace, then run:
+For ordinary pull requests, run the applicable formatting, lint, and whitespace checks on changed
+files. See the [development guide](docs/development.md#local-checks-and-required-ci) for local
+checks and Required CI. For an optional complete build and validation, use the BoxFerry
+five-repository Dev Container workspace and run:
 
 ```console
 ./scripts/check-all.sh

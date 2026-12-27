@@ -71,7 +71,7 @@ If saving a choice fails, the current page stops collection and dismisses the na
 browsing remains possible. The footer can reopen the same form. A choice cannot be remembered
 while browser storage refuses writes.
 
-Run the complete gate after changes. Node lifecycle tests exercise first visit, rejection,
+The complete CI gate includes Node lifecycle tests for first visit, rejection,
 acceptance/reload, blocked storage, invalid/expired choices, cross-tab withdrawal, cookie cleanup
 and instant navigation. Static validation checks rendered native forms and the first-party loader.
 On the deployed site, also inspect browser storage and network for these cases; source/VM tests

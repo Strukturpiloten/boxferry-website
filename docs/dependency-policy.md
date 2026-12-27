@@ -94,5 +94,5 @@ collection with `project.extra.analytics.enabled`. Do not add a fabricated versi
 Native consent comes from the existing locked Zensical package. The small first-party lifecycle
 adapter uses browser APIs and Node's built-in test runner; no package, lockfile or tool pin changes.
 Existing Renovate ownership of Zensical and tooling remains unchanged. The mutable Google service
-has no release extraction path or duplicate Renovate manager. Local, PR, main and deployment
-validation consume the same complete script and include its lifecycle and rendered-site checks.
+has no release extraction path or duplicate Renovate manager. The complete validation script used
+by main, deployment, and PRs selected for full CI includes lifecycle and rendered-site checks.
