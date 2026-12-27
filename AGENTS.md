@@ -2,6 +2,10 @@
 
 This file applies to the entire BoxFerry website repository.
 
+Use the [shared agent guide](docs/development/orca-agents.md) for role selection, admission,
+handoffs, and standing authorization. This file defines the website's engineering, validation,
+and hosting workflow.
+
 ## Read before changing the site
 
 Read these documents in order:
@@ -95,6 +99,8 @@ The owner grants standing authorization for assigned work only in these workspac
 - `Strukturpiloten/quadlet-lens`
 - `Strukturpiloten/boxferry-website`
 - `Strukturpiloten/docker-lens`
+- `Strukturpiloten/kubernetes-lens`
+- `Strukturpiloten/containers`
 
 Do not work on or modify any repository outside this explicit allowlist, including its issues,
 pull requests, branches, settings, or workflows. An upstream documentation reference is not
@@ -111,9 +117,10 @@ scope expansion. A later user instruction may narrow or revoke this permission.
 
 Immediately before merging or entering a required merge queue, read back the exact head commit and
 verify that the pull request is ready, mergeable, independently reviewed, and has every required
-check successful. Use the normal protected merge method with an exact-head safeguard. Reverify
-any changed head before proceeding. Never bypass branch protection or use an administrator
-override. Afterward, follow the [post-merge steps](#after-an-authorized-merge).
+check successful. The Integration writer merges only after the Architect reviews the actual diff
+and evidence and directs the merge. Use the normal protected merge method with an exact-head
+safeguard. Reverify any changed head before proceeding. Never bypass branch protection or use an
+administrator override. Afterward, follow the [post-merge steps](#after-an-authorized-merge).
 
 An eligible Website or documentation merge may trigger the existing automatic publication in
 [ADR 0006](docs/decisions/0006-validated-main-publication.md) without a separate approval to merge.
@@ -123,7 +130,8 @@ configured production environment approval still apply.
 The owner reserves manual production deployment and other manual production operations, deliberate
 releases or release-image builds and publication, new deployment behavior, protection changes,
 other administrative or security changes, major out-of-scope decisions, and actions that risk
-irreversible loss.
+irreversible loss. Follow the [shared approval boundaries](docs/development/orca-agents.md#standing-authorization-and-escalation)
+for release and deployment pull requests and changes to deployment paths.
 Escalate those decisions only through the Architect, who obtains explicit owner approval before
 work proceeds. Escalate missing owner-only access only through the Architect for the owner to
 resolve. Routine in-scope decisions and recoverable failures use the standing grant.
@@ -140,45 +148,42 @@ authority by assignment alone.
 
 ## Agent roles and verification
 
-Use [`presentation_worker`](.codex/agents/presentation-worker.toml) with `gpt-6.1-terra` and
-`medium` reasoning for bounded documentation, website presentation, visual inspection, and small
-presentation fixes with explicit expected behavior. Escalate architecture, native-format semantics,
-security, migrations, and ambiguous changes to a Sol agent. A Sol reviewer independently checks the
-result, and Required CI gates protected merges. Task-specific Terra effort may be
-`medium`, `high`, or `xhigh`. This role grants no additional permissions or browser/API mutation,
-publication, or deployment authority. The allocation follows [OpenAI model guidance](https://learn.chatgpt.com/docs/model-selection)
-and [Terra capabilities](https://developers.openai.com/api/docs/models/gpt-6.1-terra); compare
-representative results rather than assuming superiority.
-Start a new trusted project session to load changed role definitions; editing TOML does not switch
-already running agents.
+Use local [`.codex/config.toml`](.codex/config.toml) and the checked-in profiles:
 
-Model defaults belong in [`.codex/config.toml`](.codex/config.toml); task-specific models and
-reasoning belong in [`.codex/agents/`](.codex/agents/). The primary manager always uses
-`gpt-6-sol` with `xhigh` reasoning. Implementation, specification research, and independent review
-use `gpt-6.2-sol` with `high` reasoning; default subagents use `gpt-6.2-sol` with `medium`
-reasoning. Check-only verification uses `gpt-6-luna` with `high` reasoning.
-Use Luna for bounded read-only exploration and Sol for difficult failure diagnosis.
-Task-specific subagents may use `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna`, or `gpt-6.2-astra`
-with `medium`, `high`, or `xhigh` reasoning. Reserve `gpt-6.2-astra` for very hard tasks.
-These model settings do not expand the workspace scope or grant additional permissions.
+- [`implementation_worker`](.codex/agents/implementation-worker.toml)
+- [`integration_worker`](.codex/agents/integration-worker.toml)
+- [`presentation_worker`](.codex/agents/presentation-worker.toml)
+- [`reviewer`](.codex/agents/reviewer.toml)
+- [`specification_researcher`](.codex/agents/specification-researcher.toml)
+- [`verifier`](.codex/agents/verifier.toml)
 
-- Delegate bounded tasks when independent work can usefully proceed in parallel. Define the shared
-  contract and explicit repository, checkout, and file ownership before delegation.
-- Use up to eight concurrent subagents plus the primary manager (nine agents in total), subject to
-  the session's actual runtime limit. Eight is a ceiling, not a target or eight distinct roles:
-  several subagents may use the same role for independent tasks. Do not create nested agents to
-  evade the limit. The `agents.max_concurrent_threads_per_session` setting counts concurrent
-  subagents and excludes the primary manager.
+Follow the [shared model selection and launch guidance](docs/development/orca-agents.md#launch-and-verify-assignments)
+and verify the actual admitted role, model, effort, and checkout before substantive work. Reload
+a trusted project session if a required profile is missing or stale. Role selection grants no
+additional permissions.
+
+- Default to one worker. Limit the team to four active workers across all eight projects,
+  including nested and reserved workers and excluding the Architect. Honor tighter runtime
+  limits. The `agents.max_concurrent_threads_per_session` setting counts worker threads,
+  excluding the primary session.
+- Workers need Architect approval to delegate bounded work within their scope and permissions.
+  Subagents cannot delegate. Define explicit repository, checkout, and file ownership before
+  delegation.
 - Never run two writers in one checkout. Use separate assigned repositories or worktrees for
   concurrent implementation. Research and review remain read-only.
+- Use the presentation profile for bounded documentation, visual inspection, and small website
+  presentation fixes with explicit file ownership. Browser and application inspection is
+  read-only. Escalate architecture, specification semantics, security, migrations, and ambiguous
+  changes to a Sol agent.
 - The reviewer checks the original requirements and independent expected results, not just agreement
-  between the implementation and its tests.
+  between the implementation and its tests. For website changes, check source ownership, generated
+  routes, privacy, and deployment boundaries.
 - After writing finishes, a verifier assigned to the task runs the applicable scoped checks and
   reports failures without formatting or editing tracked files. Use
   `./scripts/check-all.sh --check` only when full local verification is specifically assigned.
   Ignored build artifacts and caches are allowed.
-- Run at most one complete gate or heavy runtime suite at a time across this workspace. Agent
-  concurrency is not permission for competing builds. The Integration writer reviews the final
+- Run at most one complete gate or heavy runtime suite at a time across this workspace. Reserve
+  the shared slot only while contending for a resource. The Integration writer reviews the final
   diff and verifies the assigned checks and independent review before integration.
 
 ## Cross-repository workflow version policy

@@ -103,10 +103,11 @@ Markdown build.
 
 ## Agent-assisted verification
 
-Repository model defaults and role overrides live in [`.codex/`](../.codex/); permissions and
-workflow ownership remain defined in [`AGENTS.md`](../AGENTS.md). Reload or start a new trusted
-project session after updating configuration; an explicit session override can take precedence.
-Keep any explicit primary-session override aligned with Sol/xhigh.
+Use the [shared agent guide](development/orca-agents.md) for model selection and launch
+verification. Repository defaults live in [`.codex/config.toml`](../.codex/config.toml), and the
+website's role assignments and permission boundaries are in [`AGENTS.md`](../AGENTS.md).
+Reload a trusted project session after updating configuration and verify the actual admitted
+role, model, and effort before starting work.
 
 Verifiers run assigned checks without editing tracked files. For specifically assigned full local
 verification, `./scripts/check-all.sh --check` runs the complete gate without formatting. The
