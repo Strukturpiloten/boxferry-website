@@ -47,9 +47,9 @@ in `/`. One record renders one chip and one guide entry. CSS wraps both grids wi
 five or six formats do not need additional template branches or a list of every possible route.
 
 Add a format only after its behavior and input guide are published. Update the owning product or
-library documentation, source mappings, and navigation first, then add the format record. Run the
-complete gate and check desktop and mobile rendering with longer labels. Keep planned formats and
-uncertain roadmap items out of the public registry.
+library documentation, source mappings, and navigation first, then add the format record. Review
+desktop and mobile rendering with longer labels. Required CI covers the complete gate for format
+configuration changes. Keep planned formats and uncertain roadmap items out of the public registry.
 
 ## Change the content width
 

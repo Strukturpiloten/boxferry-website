@@ -16,9 +16,14 @@ podman-lens/
 quadlet-lens/
 ```
 
-## Complete local validation
+## Local checks and required CI
 
-For change-aware feedback, run `./scripts/check-changes.sh` or the matching VS Code task. It
+For an ordinary pull request, run applicable formatting, lint, and whitespace checks on changed
+files. Use the [individual-file commands](#shared-formatters) below and `git diff --check`. Full
+local CI and test suites are optional. Documentation preflight needs neither Rust nor the Dev
+Container. Follow any explicit task-specific validation requirements.
+
+For optional change-aware feedback, run `./scripts/check-changes.sh` or the matching VS Code task. It
 uses the immutable shared launcher and `scripts/validation-policy.json`. Known maintenance prose
 gets formatting, spelling and offline links. Website-owned public Markdown gets those checks,
 safe documentation assembly, a clean strict Zensical build and authored Markdown-route checks.
@@ -27,9 +32,9 @@ unknown or unsafe comparisons run the complete gate. Pass another trusted base r
 argument for a stacked branch.
 
 Pull requests and merge queues use policy from their exact trusted base. The stable `Required CI`
-check independently verifies the plan and selected job outcomes. Main pushes and manually
-dispatched CI always run the complete locked-source check. The complete gate remains mandatory
-before PR publication; targeted feedback does not replace it.
+check independently verifies the plan and selected job outcomes. Protected merges require
+independent review and successful Required CI. Main pushes and manually dispatched CI always run
+the complete locked-source check.
 
 `.github/automation.json`, shared workflow references and the common Renovate preset select one
 immutable BoxFerry automation revision. Adoption first installs the complete-only manifest, policy
@@ -37,7 +42,7 @@ and trusted service. A subsequent change enables shared planning and admission. 
 the previous reviewed revision in all three locations. The production workflow still validates
 the exact selected revision before entering its protected environment.
 
-Run the same complete task required before a pull request:
+For optional full local verification, run:
 
 ```console
 ./scripts/check-all.sh
@@ -79,8 +84,8 @@ Use [`customization.md`](customization.md) for the exact navigation, content-wid
 logo entry points.
 
 After changing a displayed BoxFerry command, update its entry in
-`boxferry/docs/documentation-examples.toml` and run BoxFerry's complete gate before updating the
-website revision pin.
+`boxferry/docs/documentation-examples.toml` through the owning repository's review and CI before
+updating the website revision pin.
 
 ## Clean checkout
 
@@ -103,17 +108,19 @@ workflow ownership remain defined in [`AGENTS.md`](../AGENTS.md). Reload or star
 project session after updating configuration; an explicit session override can take precedence.
 Keep any explicit primary-session override aligned with Sol/xhigh.
 
-Use `./scripts/check-all.sh --check` to run the complete gate without formatting repository-owned
-files. The default command (or `--fix`) still formats first. Both modes run the same validation;
-ignored caches and build artifacts may change. Verifiers report failures without fixing files,
-and the primary agent owns the final complete gate and merges covered by the workspace standing authorization in `AGENTS.md`.
+Verifiers run assigned checks without editing tracked files. For specifically assigned full local
+verification, `./scripts/check-all.sh --check` runs the complete gate without formatting. The
+default command (or `--fix`) formats first. Both modes run the same checks and may update ignored
+caches and build artifacts. The designated Integration writer handles authorized Git and GitHub
+writes from the permitted target worktree under [`AGENTS.md`](../AGENTS.md).
 
 ## Shared formatters
 
 Prettier and markdownlint-cli2 use the same immutable automation revision as the other
 shared tasks. The website owns its configuration, ignores, file inventories and expected
 results. cspell remains in the website npm manifest and native lockfile. Ordinary CI uses
-the same full, maintenance and public-prose scripts as local validation.
+the full, maintenance, or public-prose scripts selected by the trusted base. Those scripts are
+also available for optional local feedback.
 
 For an individual file, run from the website checkout:
 
@@ -130,4 +137,4 @@ routine upgrades use the existing grouped automation update.
 
 Production deployment also invokes the complete validation script. Its historical rebuild
 path installs the selected source's native npm lock; admission must account for that coupling.
-Changing ordinary formatter wiring does not authorize publication or a deployment workflow change.
+Changes to deployment behavior require explicit owner approval through the Architect.

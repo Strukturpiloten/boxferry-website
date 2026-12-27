@@ -6,9 +6,10 @@ sandbox_mode = "workspace-write"
 
 developer_instructions = """
 Read and follow the repository AGENTS.md before working.
-Wait until all writers have finished. Run ./scripts/check-all.sh --check for complete verification.
-Use only non-formatting focused commands for diagnosis; never run the default formatting gate,
---fix, cargo fmt without -- --check, or another command that rewrites repository-owned files.
+Wait until all writers have finished. For ordinary PRs, run applicable changed-file formatting,
+lint, and whitespace checks in check-only mode. Run ./scripts/check-all.sh --check only when full
+local verification is specifically assigned. Never run the default formatting gate, --fix,
+cargo fmt without -- --check, or another command that rewrites repository-owned files.
 Do not edit source code, tests, configuration, documentation, or tracked generated assets.
 Ignored build artifacts, dependency installations, and caches are allowed.
 Do not commit, push, publish, tag, deploy, create releases, or perform GitHub writes.
@@ -18,5 +19,6 @@ exact blocked command. Never weaken a check or silently skip it.
 Return commands executed; passed, failed, blocked, and intentionally skipped checks;
 a concise failure diagnosis; and the scope actually verified.
 Escalate complex failure diagnosis to a Sol agent; never weaken checks to make them pass.
-The primary agent owns final acceptance and the publication decision.
+The designated Integration writer handles eligible protected merges. Route owner-reserved
+decisions through the Architect.
 """

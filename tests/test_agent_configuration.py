@@ -54,9 +54,19 @@ class AgentConfigurationTests(unittest.TestCase):
                     self.assertIn("original user requirements", instructions)
                     self.assertIn("independent expected results", instructions)
                 if role == "verifier":
-                    self.assertIn("./scripts/check-all.sh --check", instructions)
-                    self.assertIn("never run the default formatting gate", instructions)
+                    flattened = " ".join(instructions.split())
+                    self.assertIn(
+                        "./scripts/check-all.sh --check only when full local verification is "
+                        "specifically assigned",
+                        flattened,
+                    )
+                    self.assertIn("Never run the default formatting gate", flattened)
                     self.assertIn("Escalate complex failure diagnosis to a Sol agent", instructions)
+                if role in {"implementation-worker", "presentation-worker", "verifier"}:
+                    self.assertIn(
+                        "applicable changed-file formatting, lint, and whitespace checks",
+                        " ".join(instructions.split()),
+                    )
 
     def test_workspace_authorization_and_agent_limits_are_bounded(self) -> None:
         instructions = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
@@ -92,19 +102,41 @@ class AgentConfigurationTests(unittest.TestCase):
             "Never run two writers in one checkout",
             "at most one complete gate or heavy runtime suite at a time across this workspace",
             "Do not work on or modify any repository outside this explicit allowlist",
-            "For user-requested work within this scope",
-            "may create issues, branches, commits, pushes, and pull requests and merge verified "
-            "task-related pull requests without asking for renewed approval",
-            "does not authorize unrelated backlog work, implementation of "
-            "discussion-only proposals",
+            "For assigned work within this scope",
+            "routine implementation and recovery, task branches and worktrees, safe cleanup, "
+            "the issue and PR lifecycle, ordinary release preparation",
+            "excludes unrelated backlog work, discussion-only proposals, and product scope "
+            "expansion",
             "A later user instruction may narrow or revoke this permission",
+            "Full local CI and test suites are optional, and documentation work requires no Rust "
+            "or container tooling",
+            "GitHub Required CI and independent review remain merge gates",
             "ready, mergeable, independently reviewed, and has every required check successful",
-            "exact-head safeguard; never bypass branch protection or use an administrator override",
-            "synchronize local `main` with `origin/main`",
-            "does not authorize releases, publication, deployment operations, or "
-            "merging release/publication/deployment pull requests",
-            "Subagents remain within their assigned task and checkout "
-            "and must not perform those writes",
+            "normal protected merge method with an exact-head safeguard",
+            "Never bypass branch protection or use an administrator override",
+            "the Architect designates one Integration writer for that task",
+            "Prefer the checked-in `integration_worker` role",
+            "only the Architect may designate a substitute using `gpt-6.2-sol` with `high` "
+            "reasoning, existing rights, and the same task scope and safeguards",
+            "Before the substitute writes, the Architect records the reason for the "
+            "substitution and the exact handoff, including the substitute, task, repository, "
+            "permitted target worktree, and authorized Git and GitHub writes",
+            "Only the designated Integration writer performs the task's Git and GitHub writes, "
+            "working from its permitted target worktree",
+            "An eligible Website or documentation merge may trigger the existing automatic "
+            "publication",
+            "Complete main CI, exact-revision and stale-candidate safeguards, existing "
+            "permissions, and any configured production environment approval still apply",
+            "manual production deployment and other manual production operations, deliberate "
+            "releases or release-image builds and publication, new deployment behavior, protection "
+            "changes, other administrative or security changes, major out-of-scope decisions, and "
+            "actions that risk irreversible loss",
+            "Escalate those decisions only through the Architect, who obtains explicit owner "
+            "approval",
+            "Escalate missing owner-only access only through the Architect for the owner to "
+            "resolve",
+            "Fast-forward local `main` only where the task permits the write and the checkout "
+            "is clean",
         ):
             self.assertIn(required, flattened)
         for obsolete in (
@@ -113,6 +145,9 @@ class AgentConfigurationTests(unittest.TestCase):
             "Nine is a ceiling",
             "does not authorize a merge",
             "Merge only when the user explicitly authorizes",
+            "The primary agent owns Git and GitHub writes",
+            "synchronize the primary checkout",
+            "Run `./scripts/check-all.sh`; a failure is a hard gate",
         ):
             self.assertNotIn(obsolete, flattened)
 
